@@ -3,12 +3,18 @@
 {% block content %}
 <p class="subHead">
     <a href="{{ url_for('main.logout') }}" style="color: rgb(241, 229, 229);background-color: rgb(106, 106, 244);">Logout</a>
+    <!--
+    {% if selected_dept in depts and selected_semester in semesters %}
+    <a href ="{{ url_for('tt_DELETEdata.tt_delete_view') }}" style="color:white;background-color: rgb(106, 106, 244);">Time Table Status</a>
+    {% endif %} 
+    -->
     Welcome:  Logged in as: {{ username }}
 </p>
 <br/>
 <p style="color:yellowgreen;padding-left: 10%;font-size: small;">Selectively delete data from Time Table: </p>
 <form action="/tt_deleteData" method="post" class="tt_data_form">
    <main1 class="tt_main">
+ <!-- department -->       
         <div class = "tt_box" style="text-align: right;">
             Department: 
         </div>
@@ -22,7 +28,7 @@
             </select> 
         </div>    
          <div class = "tt_box">
-            <button {% if lock_dept %}disabled{% endif %} 
+            <button style = "background-color: skyblue; color: blueviolet;"{% if lock_dept %}disabled{% endif %} 
             type="submit" 
             name="dept_but" 
             value="dept" 
@@ -30,17 +36,16 @@
             >SELECT</button>
         </div> 
         <div class = "tt_box">
-            <button {% if not selected_dept %}disabled{% endif %} 
+            <button style = "background-color: #b96262;" {% if not selected_dept %}disabled{% endif %} 
             type="submit" 
             name="dept_but" 
             value="cancel" 
             id="tt_but"            
             >CANCEL</button>
         </div>
-    </div>
     </main1>
-
-     <main2 class="tt_main">
+<!-- Semester -->
+    <main2 class="tt_main">
         <div class = "tt_box" style="text-align: right;">
             Semester: 
         </div>
@@ -54,7 +59,7 @@
             </select> 
         </div> 
          <div class = "tt_box">
-            <button {% if lock_semester %}disabled{% endif %} 
+            <button style = "background-color: skyblue; color: blueviolet;" {% if lock_semester %}disabled{% endif %} 
             type="submit" 
             name="semester_but" 
             value="semester" 
@@ -62,7 +67,7 @@
             >SELECT</button>
         </div> 
         <div class = "tt_box">
-            <button {% if not selected_semester %}disabled{% endif %} 
+            <button style = "background-color: #b96262;" {% if not selected_semester %}disabled{% endif %} 
             type="submit" 
             name="semester_but" 
             value="cancel" 
@@ -70,7 +75,7 @@
             >CANCEL</button>
         </div>       
     </main2> 
-
+<!-- Option -->
     <main3 class="tt_main">
         <div class = "tt_box" style="text-align: right;">
             Delete Options: 
@@ -85,7 +90,7 @@
             </select> 
         </div> 
          <div class = "tt_box">
-            <button {% if lock_option %}disabled{% endif %} 
+            <button style = "background-color: skyblue; color: blueviolet;" {% if lock_option %}disabled{% endif %} 
             type="submit" 
             name="option_but" 
             value="option" 
@@ -93,133 +98,336 @@
             >SELECT</button>
         </div> 
         <div class = "tt_box">
-            <button {% if not selected_option %}disabled{% endif %} 
+            <button style = "background-color: #b96262;" {% if not selected_option %}disabled{% endif %} 
             type="submit" 
             name="option_but" 
             value="cancel" 
             id="tt_but"            
             >CANCEL</button>
         </div>       
-    </div>
-    </main3> 
 
- <main4 class="tt_main">
-<!-- by Faculty -->
-        <div class = "tt_box" style="text-align: right;" {% if selected_option != "byFaculty" %}hidden{% endif %}>
-            Faculty Option list: 
+    </main3> 
+<!-- Faculty List -->
+    {% if selected_option == "byFaculty" %}
+    <main4 class="tt_main">
+        <div class = "tt_box" style="text-align: right;">
+            Faculty list: 
         </div>
-        <div class = "tt_box" {% if selected_option != "byFaculty" %}hidden{% endif %}>
-            <select name="faculty" style="color: white;padding: 3px;">
-                <option disabled {% if not selected_faculty %}selected{% endif %} value=" ">Faculty List</option>
-                {% for faculty in faculties %}
-                <option value="{{ faculty }}" {% if faculty == selected_faculty %}selected{% endif %} 
-                    style="color: white;">{{ faculty }} </option>
+        <div class = "tt_box" >
+            <select name="emp" style="color: white;padding: 3px;">
+                <option disabled {% if not selected_emp %}selected{% endif %} value=" ">Faculty List</option>
+                {% for faculty in emps %}
+                <option value="{{ faculty.code }}" {% if faculty.code == selected_emp %}selected{% endif %}
+                    style="color: white;">{{ faculty.code }}{% if faculty.name %} - {{ faculty.name }}{% endif %}</option>
                 {% endfor %}
             </select> 
         </div> 
-         <div class = "tt_box" {% if selected_option != "byFaculty" %}hidden{% endif %}>
-            <button {% if lock_byFaculty  %}disabled{% endif %} 
+         <div class = "tt_box">
+            <button style = "background-color: skyblue; color: blueviolet;" {% if lock_emp %}disabled{% endif %} 
             type="submit" 
-            name="faculty_but" 
-            value="faculty" 
+            name="emp_but" 
+            value="emp" 
             id="tt_but"            
             >SELECT</button>
         </div> 
-        <div class = "tt_box" {% if selected_option != "byFaculty" %}hidden{% endif %}>
-            <button {% if not selected_faculty %}disabled{% endif %} 
+        <div class = "tt_box">
+            <button style = "background-color: #b96262;"{% if not selected_emp %}disabled{% endif %} 
             type="submit" 
-            name="faculty_but" 
+            name="emp_but" 
             value="cancel" 
             id="tt_but"            
             >CANCEL</button>
-        </div>  
-<!-- by Weekday -->
-       <div class = "tt_box" style="text-align: right;" {% if selected_option != "byWeekday_Slot" %}hidden{% endif %}>
-            Weekday options list: 
+        </div>       
+    </main4>
+    {% endif %}
+<!-- Faculty List for weekday and slot-->
+    {% if selected_option == "byFacultyWeekSlot" %}
+    <main5 class="tt_main">
+        <div class = "tt_box" style="text-align: right;">
+            Faculty for Week & Slot: 
         </div>
-        <div class = "tt_box" {% if selected_option != "byWeekday_Slot" %}hidden{% endif %}>
-            <select name="weekday" style="color: white;padding: 3px;">
-                <option disabled {% if not selected_weekday %}selected{% endif %} value=" ">Weekday List</option>
-                {% for weekday in weekdays %}
-                <option value="{{ weekday }}" {% if weekday == selected_weekday %}selected{% endif %} 
-                    style="color: white;">{{ weekday }} </option>
+        <div class = "tt_box" >
+            <select name="facultyWS" style="color: white;padding: 3px;">
+                <option disabled {% if not selected_facultyWS %}selected{% endif %} value=" ">FacultyWS List</option>
+                {% for faculty in facultyWSs %}
+                <option value="{{ faculty.code }}" {% if faculty.code == selected_facultyWS %}selected{% endif %}
+                    style="color: white;">{{ faculty.code }}{% if faculty.name %} - {{ faculty.name }}{% endif %}</option>
                 {% endfor %}
             </select> 
         </div> 
-         <div class = "tt_box" {% if selected_option != "byWeekday_Slot" %}hidden{% endif %}>
-            <button {% if lock_byWeekday  %}disabled{% endif %} 
+         <div class = "tt_box" {% if selected_facultyWS %}hidden{% endif %}>
+            <button style = "background-color: skyblue; color: blueviolet;" {% if lock_facultyWS %}disabled{% endif %}
+            type="submit" 
+            name="facultyWS_but" 
+            value="facultyWS" 
+            id="tt_but"            
+            >SELECT</button>
+        </div> 
+        <div class = "tt_box" {% if not selected_facultyWS %}hidden{% endif %}>
+            <button style = "background-color: #b96262;"
+            type="submit" 
+            name="facultyWS_but" 
+            value="cancel" 
+            id="tt_but"            
+            >CANCEL</button>
+        </div>   
+    </main5>
+    {% endif %}  
+<!-- Weekday list for slot -->
+     {% if selected_option == "byWeekdaySlot" %}
+    <main6 class="tt_main">
+        <div class = "tt_box" style="text-align: right;">
+            Weekday to get Slot: 
+        </div>
+        <div class = "tt_box" >
+            <select name="weekday" style="color: white;padding: 3px;">
+                <option disabled {% if not selected_weekday %}selected{% endif %} value=" ">Weekday List</option>
+                {% for weekday in weekdays %}
+                <option value="{{ weekday }}" {% if weekday == selected_weekday %}selected{% endif %}
+                    style="color: white;">{{ weekday }}</option>
+                {% endfor %}
+            </select> 
+        </div> 
+         <div class = "tt_box" {% if selected_weekday %}hidden{% endif %}>
+            <button style = "background-color: skyblue; color: blueviolet;" {% if lock_weekday %}disabled{% endif %} 
             type="submit" 
             name="weekday_but" 
             value="weekday" 
             id="tt_but"            
             >SELECT</button>
         </div> 
-        <div class = "tt_box" {% if selected_option != "byWeekday_Slot" %}hidden{% endif %}>
-            <button {% if not selected_weekday %}disabled{% endif %} 
+        <div class = "tt_box" {% if not selected_weekday %}hidden{% endif %}>
+            <button style = "background-color: #b96262;"
             type="submit" 
             name="weekday_but" 
             value="cancel" 
             id="tt_but"            
             >CANCEL</button>
         </div>       
-        
-
-
-    </main4> 
- <!-- by Slot -->   
-    <main5 class="tt_main">
-        <div class = "tt_box" style="text-align: right;" {% if lock_bySlotHide  %} hidden {% endif %}>
-            Slot options list: 
+    </main6>
+    {% endif %}
+<!-- LTPR list for subjects -->
+     {% if selected_option == "byLTPRsubject" %}
+    <main7 class="tt_main">
+        <div class = "tt_box" style="text-align: right;">
+            LTPR to get Subject: 
         </div>
-        <div class = "tt_box" {% if lock_bySlotHide  %} hidden {% endif %}>
-            <select name="slot" style="color: white;padding: 3px;">
-                <option disabled {% if not selected_slot %}selected{% endif %} value=" ">Slot List</option>
-                {% for slot in slots %}
-                <option value="{{ slot }}" {% if slot == selected_slot %}selected{% endif %} 
-                    style="color: white;">{{ slot }} </option>
+        <div class = "tt_box" >
+            <select name="ltpr" style="color: white;padding: 3px;">
+                <option disabled {% if not selected_ltpr %}selected{% endif %} value=" ">LTPR List</option>
+                {% for ltpr in ltprs %}
+                <option value="{{ ltpr }}" {% if ltpr == selected_ltpr %}selected{% endif %}
+                    style="color: white;">{{ ltpr }}</option>
                 {% endfor %}
             </select> 
         </div> 
-         <div class = "tt_box" {% if lock_bySlotHide  %} hidden {% endif %}>
-            <button {% if lock_bySlot  %}disabled{% endif %} 
+         <div class = "tt_box" {% if selected_ltpr %}hidden{% endif %}>
+            <button style = "background-color: skyblue; color: blueviolet;" {% if lock_byLtpr %}disabled{% endif %}
             type="submit" 
-            name="slot_but" 
-            value="slot" 
+            name="ltpr_but" 
+            value="ltpr" 
             id="tt_but"            
             >SELECT</button>
         </div> 
-        <div class = "tt_box"{% if lock_bySlotHide  %} hidden {% endif %}>
-            <button {% if not selected_slot %}disabled{% endif %} 
+        <div class = "tt_box" {% if not selected_ltpr %}hidden{% endif %}>
+            <button style = "background-color: #b96262;"
             type="submit" 
-            name="slot_but" 
+            name="ltpr_but" 
             value="cancel" 
             id="tt_but"            
             >CANCEL</button>
-        </div>  
-    </main5>
-
-    
-
-
-
-
+        </div>       
+    </main7>
+    {% endif %} 
+ 
+<!-- by Weekday Slot -->
+    {% if selected_option == "byWeekdaySlot" and selected_weekday %}
+    <main14 class="tt_main">
+       <div class = "tt_box" style="text-align: right;" {% if not selected_weekday %}hidden{% endif %}>
+            Week Slot list: 
+        </div>
+        <div class = "tt_box" {% if not selected_weekday %}hidden{% endif %}>
+            <select name="weekSlot" style="color: white;padding: 3px;">
+                <option disabled {% if not selected_weekSlot %}selected{% endif %} value=" ">Week Slot List</option>
+                {% for weekSlot in weekSlots %}
+                <option value="{{ weekSlot }}" {% if weekSlot == selected_weekSlot %}selected{% endif %} 
+                    style="color: white;">{{ weekSlot }} </option>
+                {% endfor %}
+            </select> 
+        </div> 
+         <div class = "tt_box" {% if not selected_weekday or selected_weekSlot %}hidden{% endif %}>
+            <button style = "background-color: skyblue; color: blueviolet;" {% if lock_bySlot %}disabled{% endif %} 
+            type="submit" 
+            name="weekSlot_but" 
+            value="weekSlot" 
+            id="tt_but"            
+            >SELECT</button>
+        </div> 
+        <div class = "tt_box" {% if not selected_weekday or not selected_weekSlot %}hidden{% endif %}>
+            <button style = "background-color: #b96262;" {% if not selected_weekday %}disabled{% endif %} 
+            type="submit" 
+            name="weekSlot_but" 
+            value="cancel" 
+            id="tt_but"            
+            >CANCEL</button>
+        </div>   
+    </main14>
+    {% endif %}
+ <!--
+        <div class = "tt_box" style="text-align: right;" {% if selected_option != "byLTPR" %}hidden{% endif %}>
+            L-T-P-R options list: 
+        </div>
+        <div class = "tt_box" {% if selected_option != "byLTPR" %}hidden{% endif %}>
+            <select name="ltpr" style="color: white;padding: 3px;">
+                <option disabled {% if not selected_ltpr %}selected{% endif %} value=" ">L-T-P-R List</option>
+                {% for ltpr in ltprs %}
+                <option value="{{ ltpr }}" {% if ltpr == selected_ltpr %}selected{% endif %} 
+                    style="color: white;">{{ ltpr }} </option>
+                {% endfor %}
+            </select> 
+        </div> 
+         <div class = "tt_box" {% if selected_option != "byLTPR" %}hidden{% endif %}>
+            <button {% if lock_byLtpr  %}disabled{% endif %} 
+            type="submit" 
+            name="ltpr_but" 
+            value="ltpr" 
+            id="tt_but"            
+            >SELECT</button>
+        </div> 
+        <div class = "tt_box" {% if selected_option != "byLTPR" %}hidden{% endif %}>
+            <button {% if not selected_ltpr %}disabled{% endif %} 
+            type="submit" 
+            name="ltpr_but" 
+            value="cancel" 
+            id="tt_but"            
+            >CANCEL</button>
+        </div>             
+    </main5> 
+-->
+    <main11 class="tt_main">
+<!-- Weekday for Faculty --> 
+        <div class = "tt_box" style="text-align: right;" {% if not selected_facultyWS %} hidden {% endif %}>
+            Weekday for Faculty list: 
+        </div>
+        <div class = "tt_box" {% if not selected_facultyWS %} hidden {% endif %}>
+            <select name="facultyWeek" style="color: white;padding: 3px;">
+                <option disabled {% if not selected_facultyWeek %}selected{% endif %} value=" ">Week Faculty List</option>
+                {% for facultyWeek in facultyWeeks %}
+                <option value="{{ facultyWeek }}" {% if facultyWeek == selected_facultyWeek %}selected{% endif %} 
+                    style="color: white;">{{ facultyWeek }} </option>
+                {% endfor %}
+            </select> 
+        </div> 
+         <div class = "tt_box" {% if not selected_facultyWS or selected_facultyWeek %} hidden {% endif %}>
+            <button style = "background-color: skyblue; color: blueviolet;" {% if lock_facultyWeek %}disabled{% endif %} 
+            type="submit" 
+            name="facultyWeek_but" 
+            value="facultyWeek" 
+            id="tt_but"            
+            >SELECT</button>
+        </div> 
+        <div class = "tt_box"{% if not selected_facultyWS or not selected_facultyWeek %} hidden {% endif %}>
+            <button style = "background-color: #b96262;"
+            type="submit" 
+            name="facultyWeek_but" 
+            value="cancel" 
+            id="tt_but"            
+            >CANCEL</button>
+        </div> 
+    </main11>
+<!-- Slot in Weekday -->     
+ <!-- -->  
+    <main12 class="tt_main">
+        <div class = "tt_box" style="text-align: right;" {% if not selected_facultyWeek %} hidden {% endif %}>
+            Faculty Slot list: 
+        </div>
+        <div class = "tt_box" {% if not selected_facultyWeek %} hidden {% endif %}>
+            <select name="facultySlot" style="color: white;padding: 3px;">
+                <option disabled {% if not selected_facultySlot %}selected{% endif %} value=" ">FacultySlot List</option>
+                {% for facultySlot in facultySlots %}
+                <option value="{{ facultySlot }}" {% if facultySlot == selected_facultySlot %}selected{% endif %} 
+                    style="color: white;">{{ facultySlot }} </option>
+                {% endfor %}
+            </select> 
+        </div> 
+        <div class = "tt_box" {% if not selected_facultyWeek or selected_facultySlot %} hidden {% endif %}>
+            <button style = "background-color: skyblue; color: blueviolet;" {% if lock_facultySlot %}disabled{% endif %}
+            type="submit"
+            name="facultySlot_but"
+            value="facultySlot"
+            id="tt_but">SELECT</button>
+        </div>
+        <div class = "tt_box" {% if not selected_facultySlot %} hidden {% endif %}>
+            <button style = "background-color: #b96262;"
+            type="submit"
+            name="facultySlot_but"
+            value="cancel"
+            id="tt_but">CANCEL</button>
+        </div>
+    </main12>
+    <!-- Subject in LTPR -->   
+    {% if selected_option == "byLTPRsubject" and selected_ltpr %}
+    <main13 class="tt_main">
+        <div class = "tt_box" style="text-align: right;" {% if lock_bySubjectHide %}hidden{% endif %}>
+            Subject options list: 
+        </div>
+        <div class = "tt_box" {% if lock_bySubjectHide %}hidden{% endif %}>
+            <select name="subject" style="color: white;padding: 3px;">
+                <option disabled {% if not selected_subject %}selected{% endif %} value=" ">Subject List</option>
+                {% for subject in subjects %}
+                <option value="{{ subject }}" {% if subject == selected_subject %}selected{% endif %} 
+                    style="color: white;">{{ subject }} </option>
+                {% endfor %}
+            </select> 
+        </div> 
+         <div class = "tt_box" {% if lock_bySubjectHide or selected_subject %}hidden{% endif %}>
+            <button style = "background-color: skyblue; color: blueviolet;" {% if lock_bySubject  %}disabled{% endif %} 
+            type="submit" 
+            name="subject_but" 
+            value="subject" 
+            id="tt_but"            
+            >SELECT</button>
+        </div> 
+        <div class = "tt_box" {% if lock_bySubjectHide or not selected_subject %}hidden{% endif %}>
+            <button style = "background-color: #b96262;"
+            type="submit" 
+            name="subject_but" 
+            value="cancel" 
+            id="tt_but"            
+            >CANCEL</button>
+        </div>     
+    </main13>
+    {% endif %}
     <main8 class="tt_main">
+        {% if selected_option == "byFacultyWeekSlot" and selected_facultyWS and selected_facultyWeek and selected_facultySlot %}
+        <input type="hidden" name="emp" value="{{ selected_facultyWS }}">
+        <input type="hidden" name="week" value="{{ selected_facultyWeek }}">
+        <input type="hidden" name="slot" value="{{ selected_facultySlot }}">
+        {% endif %}
         <div class="tt_box">
-            <button
+            <button style = "background-color: #b96262;"
             type="submit"
             name="end_but"
             value="cancel"
             id="tt_but">RESET-HOME</button>
         </div>
-        <div class="tt_box">
-            <button {% if lock_continue %}disabled{% endif %}
+        <div class="tt_box" {% if lock_continue %} hidden {% endif %} >
+            <button style="background-color: skyblue;color: blueviolet;"
+            type="submit"
+            name="end_but"
+            value="delete_data"
+            id="tt_but">DELETE DATA</button>
+        </div>   
+        {% if selected_dept in depts and selected_semester in semesters %}
+        <div class="tt_box" {% if not lock_continue %} hidden {% endif %} >
+            <button style="background-color: yellow; color: black;"
             type="submit"
             name="end_but"
             value="view_tt"
             id="tt_but">VIEW TIME TABLE</button>
         </div>
+        {% endif %}
     </main8>
-    <br/>
-    
+    <br/> 
 </form>
 {% endblock %}

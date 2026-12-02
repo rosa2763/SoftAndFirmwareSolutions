@@ -3,34 +3,15 @@
 {% block content %}
 <p class="subHead">
     <a href="{{ url_for('main.logout') }}" style="color: rgb(241, 229, 229);background-color: rgb(106, 106, 244);">Logout</a>
-    Welcome:  Logged in as: {{ username }}
+    {% if show_tt_status %}
+    <a href="{{ url_for('tt_entry.tt_view') }}" style="color:white;background-color: rgb(106, 106, 244);">Time Table Status</a>
+    {% endif %}
+    Welcome: Logged in as: {{ username }}
 </p>
 <br/>
 <form action="/tt_data" method="post" class="tt_data_form">
-    <!--
-    <main0 class="tt_main">
-        <div>
-            <ul>             
-            {% for key in keys %}
-            <li style="color:white;font-size: small;">
-                {{key}}
-            </li>
-            {% endfor %}
-            </ul>
-        </div> 
-        <div>
-            <ul>             
-            {% for value in values %}
-            <li style="color:white;font-size: small;">
-                {{value}}
-            </li>
-            {% endfor %}
-            </ul>
-        </div> 
-    </main0>
-    -->
     <br/>
-   <main1 class="tt_main">
+    <main1 class="tt_main">
         <div class = "tt_box" style="text-align: right;">
             Parent Department: 
         </div>
@@ -60,15 +41,15 @@
         </div>
     </div>
     </main1>
-   <main2 class="tt_main">
+    <main2 class="tt_main">
         <div class = "tt_box" style="text-align: right;">
             Employee Code: 
         </div>
         <div class = "tt_box" >
             <select name="emp_code" style="color: white;padding: 3px;">
                 <option disabled {% if not selected_emp_code %}selected{% endif %} value=" ">Employee Code List</option>
-                {% for emp_code in emp_codes %}
-                <option value="{{ emp_code }}" {% if emp_code == selected_emp_code %}selected{% endif %} style="color: white;">{{ emp_code }} </option>
+                {% for faculty in faculty_choices %}
+                <option value="{{ faculty.code }}" {% if faculty.code == selected_emp_code %}selected{% endif %} style="color: white;">{{ faculty.code }} - {{ faculty.name }}</option>
                 {% endfor %}
             </select> 
         </div> 
@@ -90,7 +71,7 @@
         </div>       
     </div>
     </main2>
-   <main3 class="tt_main">
+    <main3 class="tt_main">
         <div class = "tt_box" style="text-align: right;">
             Assigned Programme: 
         </div>
@@ -150,7 +131,7 @@
         </div>       
     </div>
     </main4>
-     <main5 class="tt_main">
+    <main5 class="tt_main">
         <div class = "tt_box" style="text-align: right;">
             Semester: 
         </div>

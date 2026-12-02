@@ -3,11 +3,13 @@
 {% block content %}
 <p class="subHead">
     <a href ="{{ url_for('main.logout') }}" style="color:white;background-color: rgb(106, 106, 244);">Logout</a>
-    <a href ="{{ url_for('tt_entry.tt_view') }}" style="color:white;background-color: rgb(106, 106, 244);">Time Table Status</a>
-    Welcome:  {{ username }}
+    {% if chosen_sel[2] and chosen_sel[4] %}
+    <a href="{{ url_for('tt_entry.tt_view', return_to='tt_slot') }}" style="color:white;background-color: rgb(106, 106, 244);">Time Table Status</a>
+    {% endif %}
+    Welcome Logged in as: {{ username }}
 </p>
-<br/>
 <form action="/tt_slot" method="post" class="tt_slot_form">
+    <br/>
     <main0t class="tt_main">
         <div class = "tt_show" style="border-bottom: 2px solid white;text-align: center; color: yellowgreen;">
             <b>Option</b>
@@ -96,7 +98,6 @@
             <p>{{chosen_sel[8]}}</p>
         </div>
     </main09> 
-
     <main0b class="tt_main">
         <div class = "tt_show" style="border-top: 2px solid white;text-align: right; color: yellowgreen;">
             <b> </b>
@@ -171,9 +172,6 @@
                 {% if lock_day_ %}disabled{% endif %}
             >SELECT DAY</button>
         </div>  
-
-
-
         <div class = "tt_box">
             <button  
                 type="submit" 
@@ -231,12 +229,8 @@
                 {% if lock_home_reset_save[2] %}disabled{% endif %}
             >VERIFY & SAVE</button>
         </div>   
-    <!--           
-    </main7>
-    <br/>
-    <main8 class = "tt_main">
-    --> 
-         <div class = "tt_box">
+
+        <div class = "tt_box">
             <button  
                 type = "submit" 
                 name = "exit_but"
@@ -253,8 +247,9 @@
                 id = "tt_but" 
                 {% if lock_new_entry %}disabled{% endif %}
             >NEW ENTRY</button>
-        </div>               
+        </div>
     </main7>
+    <br/>
 </form>
 <!--
 <script>

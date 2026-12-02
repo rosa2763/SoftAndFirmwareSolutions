@@ -182,7 +182,8 @@
 #tt_but:hover {
   background-color: white; 
   color: black;
-  font-size: 1.2em;
+  font-size: 1.3em;
+  font: weight 5px;
   border-color: red;
 }
 #tt_but:focus {

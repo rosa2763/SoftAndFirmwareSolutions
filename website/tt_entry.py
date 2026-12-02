@@ -26,7 +26,6 @@ tt_entry = Blueprint('tt_entry',__name__)
 # First Sheet...........................................................................
 DEPARTMENTS=["Civil Engineering","Electrical Engineering","Mechanical Engineering"]
 lock_dropdown = [False,True,True,True,True,True,True,True,True,True]
-#sel_one = [None,'','','','','','']
 data_holder={}
 
 # Data for tt_assigned class -----------------------------------------------------------
@@ -116,8 +115,9 @@ def subject_pulldown(ltpr_):
                 code_count = 0    
                 for j in range(len(db_code_)):
                     if code == db_code_[j]:
-                        code_count = code_count + 1   
-                if count <= code_count:
+                        code_count = code_count + 1  
+                print("count",2*count,"code_count",code_count,"count_list",count_list)      
+                if 2*count <= code_count:                               #Double entry for Practicals
                     code_full.append(code)
                 new_code_list = list(set(code_list) - set(code_full))   
             stmt = select(TTData.emp_code,TTData.subject).where(TTData.emp_code==data_holder.get("emp_code"),                                            
@@ -283,8 +283,8 @@ def save_tt(save_but, user_id):
             slot = data_holder.get("slot"),
             user_id = user_id,
             )
-        #db.session.add(new_ttData)
-        #db.session.commit() 
+        db.session.add(new_ttData)
+        db.session.commit() 
         if data_holder.get("ltpr")=="Practical":
             new_ttData = TTData(
             emp_code = data_holder["emp_code"],
@@ -298,8 +298,8 @@ def save_tt(save_but, user_id):
             slot = slots[slots.index(data_holder.get("slot"))+1],
             user_id = user_id,
             )
-            #db.session.add(new_ttData)
-            #db.session.commit()         
+            db.session.add(new_ttData)
+            db.session.commit()         
         lock_new_entry = False
         return True
     return False
@@ -347,16 +347,28 @@ def reset_tt_entry():
     lock_new_entry = True
 
 def dept_emp_code(dept_ref):  # Read faculty data from excel file to df_dept
-    global empdept_list,empname_list
+    global empdept_list, empname_list
     if dept_ref not in facutly_filemap:
         empdept_list = []
         empname_list = []
         return empdept_list
+
     script_dir = Path(__file__).parent
     file_path = script_dir / "static" / "faculty_data.xlsx"
-    df_dept=pd.read_excel(file_path,sheet_name=facutly_filemap[dept_ref],engine="openpyxl")
-    empdept_list=[str(element) for element in df_dept["emp_code"].tolist()] #convert list to string
-    empname_list=df_dept["nick_name"].tolist()
+    if not file_path.exists():
+        empdept_list = []
+        empname_list = []
+        return empdept_list
+
+    df_dept = pd.read_excel(
+        file_path,
+        sheet_name=facutly_filemap[dept_ref],
+        engine="openpyxl",
+    ).dropna(subset=["emp_code", "nick_name"])
+
+    empdept_list = [str(int(code)) if float(code).is_integer() else str(code)
+                    for code in df_dept["emp_code"].tolist()]
+    empname_list = [str(name).strip() for name in df_dept["nick_name"].tolist()]
     return empdept_list
 
 sem_list={"odd":["s1","s3","s5","s7"],
@@ -416,14 +428,10 @@ def bypass_slot():
 def view_tt():
     department = data_holder.get("dept_a")
     semester = data_holder.get("semester")
-    tt_rows = 6
-    tt_cols = 8
+    tt_rows = 6; tt_cols = 8
     tt_table = [["" for _ in range(tt_cols)] for _ in range(tt_rows)]
     ltpr_display=[["" for _ in range(tt_cols)] for _ in range(tt_rows)]
-    tt_dataStore_lec = []
-    tt_dataStore_tut = []
-    tt_dataStore_lab = []
-
+    tt_dataStore_lec = []; tt_dataStore_tut = []; tt_dataStore_lab = []
     if department and semester:
         users = (
             TTData.query
@@ -431,12 +439,6 @@ def view_tt():
             .order_by(TTData.id)
             .all()
         )
-        """
-        for user in users:
-            if user.weekday not in weekdays or user.slot not in slots:
-                continue
-            else:
-        """
         for user in users:
             if user.ltpr=="Lecture":
                 temp_store_lec={"ltpr":user.ltpr,"subject":user.subject,"faculty":user.emp_code,"weekday":user.weekday,"slot":user.slot}
@@ -455,9 +457,7 @@ def view_tt():
         for temp_store_tut in tt_dataStore_tut:
             tut_sub_list.append(temp_store_tut["subject"])
         tut_sub_list=list(set(tut_sub_list))
-        tut_name=[]
-        tut_day=[]
-        tut_slot=[]
+        tut_name=[]; tut_day=[]; tut_slot=[]
         for i in range(len(tut_sub_list)):
             tut_name_sel="_"
             for temp_store_tut in tt_dataStore_tut:
@@ -474,70 +474,35 @@ def view_tt():
         for i in range(len(tut_name)):
             ltpr_display[weekdays.index(tut_day[i])+1][slots.index(tut_slot[i])+1]="tutorial"
             tt_table[weekdays.index(tut_day[i])+1][slots.index(tut_slot[i])+1]=f"Tutorial, {tut_sub_list[i]}, {tut_name[i]}"
-        #Fill Practical
-        lab_sub_list=[]
-        for temp_store_lab in tt_dataStore_lab:
-            lab_sub_list.append(temp_store_lab["subject"])
-        lab_sub_list=list(set(lab_sub_list))
-        lab_name=[]
-        lab_day=[]
-        lab_slot=[]
-        for i in range(len(lab_sub_list)):
-            lab_name_sel="_"
-            for temp_store_lab in tt_dataStore_lab:
-                if lab_sub_list[i]==temp_store_lab["subject"]:
-                    lab_day_sel=f"{temp_store_lab['weekday']}"
-                    lab_slot_sel=f"{temp_store_lab['slot']}"
-                    if lab_name_sel=="_":
-                        lab_name_sel=f"{temp_store_lab['faculty']}"
-                    else:
-                        lab_name_sel=f"{temp_store_lab['faculty']},{lab_name_sel}"
-            lab_name.append(lab_name_sel)
-            lab_day.append(lab_day_sel)
-            lab_slot.append(lab_slot_sel)
-        #Remove double values in names and slots for the practical
-        for i in range(len(lab_name)):
-            lab_name[i]=list(set(lab_name[i].split(",")))     
-        slot_index = []
-        for slot_value in lab_slot:
-            if slot_value == 'slot3' or slot_value == 'slot4':
-                slot_index.append(3)
-            else:
-                slot_index.append(5)
-        for i in range(len(lab_name)):
-            ltpr_display[weekdays.index(lab_day[i])+1][slot_index[i]]="practical"
-            tt_table[weekdays.index(lab_day[i])+1][slot_index[i]]=f"Practical, {lab_sub_list[i]}, {lab_name[i]}"
-        """
-                tt_table[weekdays.index(entry.weekday)][slots.index(entry.slot)].append({
-                    "ltpr": entry.ltpr or "",
-                    "subject": entry.subject or "",
-                    "faculty": entry.emp_code or "",
-                })
-            elif entry.ltpr == "Tutorial":
-            """
-    return department or "", semester or "",tt_table,ltpr_display
-    timetable = [[[] for _ in slots] for _ in weekdays]
-
-    if department and semester:
-        entries = (
-            TTData.query
-            .filter_by(dept_a=department, semester=semester)
-            .order_by(TTData.id)
-            .all()
-        )
-        for entry in entries:
-            if entry.weekday not in weekdays or entry.slot not in slots:
+        # Practical rows are stored for both cells of the pair; map either row
+        # back to the pair's starting slot for the merged timetable display.
+        practical_pair_start = {
+            slots[2]: slots[2],
+            slots[3]: slots[2],
+            slots[4]: slots[4],
+            slots[5]: slots[4],
+        }
+        practical_groups = {}
+        for practical in tt_dataStore_lab:
+            weekday = practical["weekday"]
+            pair_start = practical_pair_start.get(practical["slot"])
+            subject = practical["subject"]
+            if weekday not in weekdays or pair_start is None or not subject:
                 continue
-            timetable[weekdays.index(entry.weekday)][slots.index(entry.slot)].append({
-                "ltpr": entry.ltpr or "",
-                "subject": entry.subject or "",
-                "faculty": entry.emp_code or "",
-            })
+            group_key = (weekday, subject, pair_start)
+            faculties = practical_groups.setdefault(group_key, [])
+            faculty = practical["faculty"]
+            if faculty is not None and faculty not in faculties:
+                faculties.append(faculty)
 
-    return department or "", semester or "", timetable
+        for (weekday, subject, pair_start), faculties in practical_groups.items():
+            row = weekdays.index(weekday) + 1
+            column = slots.index(pair_start) + 1
+            ltpr_display[row][column] = "practical"
+            faculty_display = ", ".join(str(faculty) for faculty in faculties)
+            tt_table[row][column] = f"Practical, {subject}, {faculty_display}"
+    return department or "", semester or "",tt_table,ltpr_display
 # -----------------------------------------------------------------------------------------
-
-
 # HTML Routes....................................................................tt_data...........
 lock_dept = False
 lock_emp = True
@@ -549,6 +514,8 @@ lock_subject = True
 lock_continue = True
 emp_codes = []
 subjects = []
+empdept_list = []
+empname_list = []
 # Data for tt_Flask routes class -----------------------------------------------------------
 @tt_entry.route("/tt_data",methods=["GET", "POST"])
 def tt_data():
@@ -734,6 +701,11 @@ def tt_data():
     subjects = subject_pulldown(data_holder.get("ltpr")) if data_holder.get("ltpr") else []
     selected_values = list(data_holder.values())
 
+    faculty_choices = [
+        {"code": code, "name": name}
+        for code, name in zip(empdept_list, empname_list)
+    ]
+
     return render_template("tt_data.html", 
         lock_dept=lock_dept,lock_emp=lock_emp,lock_depta=lock_depta,
         lock_oddeven=lock_oddeven,lock_semester=lock_semester,lock_ltpr=lock_ltpr,
@@ -743,9 +715,10 @@ def tt_data():
         selected_semester=selected_semester,selected_ltpr=data_holder.get("ltpr"),
         selected_subject=data_holder.get("subject"),chosen_sel = selected_values,
         keys = list(data_holder.keys()),values = selected_values,
-        depts_p = DEPARTMENTS,emp_codes = emp_codes,depts_a = DEPARTMENTS,  
-        odds_evens = ODDEVEN,semesters = semesters,ltprs = ltprs,
+        depts_p = DEPARTMENTS,emp_codes = emp_codes,faculty_choices=faculty_choices,
+        depts_a = DEPARTMENTS,odds_evens = ODDEVEN,semesters = semesters,ltprs = ltprs,
         subjects = subjects,
+        show_tt_status=bool(data_holder.get("dept_a") and selected_semester),
         username=username)
 
 # HTML Routes...........................................................................tt_slot..........
@@ -763,6 +736,20 @@ def tt_slot():
     #global day_lock_ref,slot_lock_ref
     if "username" not in session:
         return redirect(url_for("main.dashboard"))
+    slot_return_state = session.pop("tt_slot_return_state", None)
+    restoring_slot_state = (
+        isinstance(slot_return_state, dict)
+        and slot_return_state.get("username") == session["username"]
+    )
+    if restoring_slot_state:
+        data_holder.clear()
+        data_holder.update(slot_return_state["data_holder"])
+        lock_day_ = slot_return_state["lock_day_"]
+        lock_slot_ = slot_return_state["lock_slot_"]
+        lock_home_reset_save = slot_return_state["lock_home_reset_save"]
+        lock_new_entry = slot_return_state["lock_new_entry"]
+        day_lock = slot_return_state["day_lock"]
+        slot_lock = slot_return_state["slot_lock"]
     required_fields = (
         "parent_dept",
         "emp_code",
@@ -775,9 +762,10 @@ def tt_slot():
     if not all(data_holder.get(field) for field in required_fields):
         flash("Complete all selections before continuing", "warning")
         return redirect(url_for("tt_entry.tt_data"))
-    weekday_radioButtons()
-    bypass_slot()
-    slot_radioButtons()
+    if not restoring_slot_state:
+        weekday_radioButtons()
+        bypass_slot()
+        slot_radioButtons()
     if request.method == "POST":
         if not data_holder.get("weekday") and not data_holder.get("slot"):
             lock_day_ = False
@@ -878,6 +866,17 @@ def tt_slot():
 # HTML Routes....................................................................time_table..........
 @tt_entry.route("/tt_view", methods=["GET","POST"])
 def tt_view():
+    if request.args.get("return_to") == "tt_slot" and "username" in session:
+        session["tt_slot_return_state"] = {
+            "username": session["username"],
+            "data_holder": dict(data_holder),
+            "lock_day_": lock_day_,
+            "lock_slot_": lock_slot_,
+            "lock_home_reset_save": lock_home_reset_save,
+            "lock_new_entry": lock_new_entry,
+            "day_lock": day_lock,
+            "slot_lock": slot_lock,
+        }
     department, semester,tt_table,ltpr_display = view_tt()
     return render_template("tt_view.html",
         dept_sem=department,

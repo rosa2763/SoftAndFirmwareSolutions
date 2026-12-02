@@ -14,19 +14,14 @@ SEMESTERS = ["s1","s2","s3","s4","s5","s6","s7","s8"]
 data_holder={}
 weekdays = ["Monday","Tuesday","Wednesday","Thursday","Friday"]
 slots = ["FN-Slot1","FN-Slot2","FN-Slot3","FN-Slot4","AN-Slot5", "AN-Slot6","AN-SlotX"]
-
+# -----------------------------------------------------------------------------------------
 def view_tt():
     department = data_holder.get("department")
     semester = data_holder.get("semester")
-    tt_rows = 6
-    tt_cols = 8
+    tt_rows = 6; tt_cols = 8
     tt_table = [["" for _ in range(tt_cols)] for _ in range(tt_rows)]
     ltpr_display=[["" for _ in range(tt_cols)] for _ in range(tt_rows)]
-    tt_dataStore_lec = []
-    tt_dataStore_tut = []
-    tt_dataStore_lab = []
-    print(department,semester)
-    
+    tt_dataStore_lec = []; tt_dataStore_tut = []; tt_dataStore_lab = []
     if department and semester:
         users = (
             TTData.query
@@ -34,14 +29,6 @@ def view_tt():
             .order_by(TTData.id)
             .all()
         )
-    #return department or "", semester or "",tt_table,ltpr_display
-        """
-        for user in users:
-            print(user.weekday,user.slot)
-            if user.weekday not in weekdays or user.slot not in slots:
-                continue
-            else:
-            """
         for user in users:
             if user.ltpr=="Lecture":
                 temp_store_lec={"ltpr":user.ltpr,"subject":user.subject,"faculty":user.emp_code,"weekday":user.weekday,"slot":user.slot}
@@ -60,9 +47,7 @@ def view_tt():
         for temp_store_tut in tt_dataStore_tut:
             tut_sub_list.append(temp_store_tut["subject"])
         tut_sub_list=list(set(tut_sub_list))
-        tut_name=[]
-        tut_day=[]
-        tut_slot=[]
+        tut_name=[]; tut_day=[]; tut_slot=[]
         for i in range(len(tut_sub_list)):
             tut_name_sel="_"
             for temp_store_tut in tt_dataStore_tut:
@@ -79,48 +64,36 @@ def view_tt():
         for i in range(len(tut_name)):
             ltpr_display[weekdays.index(tut_day[i])+1][slots.index(tut_slot[i])+1]="tutorial"
             tt_table[weekdays.index(tut_day[i])+1][slots.index(tut_slot[i])+1]=f"Tutorial, {tut_sub_list[i]}, {tut_name[i]}"
-        #Fill Practical
-        lab_sub_list=[]
-        for temp_store_lab in tt_dataStore_lab:
-            lab_sub_list.append(temp_store_lab["subject"])
-        lab_sub_list=list(set(lab_sub_list))
-        lab_name=[]
-        lab_day=[]
-        lab_slot=[]
-        for i in range(len(lab_sub_list)):
-            lab_name_sel="_"
-            for temp_store_lab in tt_dataStore_lab:
-                if lab_sub_list[i]==temp_store_lab["subject"]:
-                    lab_day_sel=f"{temp_store_lab['weekday']}"
-                    lab_slot_sel=f"{temp_store_lab['slot']}"
-                    if lab_name_sel=="_":
-                        lab_name_sel=f"{temp_store_lab['faculty']}"
-                    else:
-                        lab_name_sel=f"{temp_store_lab['faculty']},{lab_name_sel}"
-            lab_name.append(lab_name_sel)
-            lab_day.append(lab_day_sel)
-            lab_slot.append(lab_slot_sel)
-        #Remove double values in names and slots for the practical
-        for i in range(len(lab_name)):
-            lab_name[i]=list(set(lab_name[i].split(",")))     
-        slot_index = []
-        for slot_value in lab_slot:
-            if slot_value == 'slot3' or slot_value == 'slot4':
-                slot_index.append(3)
-            else:
-                slot_index.append(5)
-        for i in range(len(lab_name)):
-            ltpr_display[weekdays.index(lab_day[i])+1][slot_index[i]]="practical"
-            tt_table[weekdays.index(lab_day[i])+1][slot_index[i]]=f"Practical, {lab_sub_list[i]}, {lab_name[i]}"
-            """
-                tt_table[weekdays.index(entry.weekday)][slots.index(entry.slot)].append({
-                    "ltpr": entry.ltpr or "",
-                    "subject": entry.subject or "",
-                    "faculty": entry.emp_code or "",
-                })
-            elif entry.ltpr == "Tutorial":
-            """
+        # Practical rows are stored for both cells of the pair; map either row
+        # back to the pair's starting slot for the merged timetable display.
+        practical_pair_start = {
+            slots[2]: slots[2],
+            slots[3]: slots[2],
+            slots[4]: slots[4],
+            slots[5]: slots[4],
+        }
+        practical_groups = {}
+        for practical in tt_dataStore_lab:
+            weekday = practical["weekday"]
+            pair_start = practical_pair_start.get(practical["slot"])
+            subject = practical["subject"]
+            if weekday not in weekdays or pair_start is None or not subject:
+                continue
+            group_key = (weekday, subject, pair_start)
+            faculties = practical_groups.setdefault(group_key, [])
+            faculty = practical["faculty"]
+            if faculty is not None and faculty not in faculties:
+                faculties.append(faculty)
+
+        for (weekday, subject, pair_start), faculties in practical_groups.items():
+            row = weekdays.index(weekday) + 1
+            column = slots.index(pair_start) + 1
+            ltpr_display[row][column] = "practical"
+            faculty_display = ", ".join(str(faculty) for faculty in faculties)
+            tt_table[row][column] = f"Practical, {subject}, {faculty_display}"
+    print(department, semester,tt_table,ltpr_display)
     return department or "", semester or "",tt_table,ltpr_display
+
 # -----------------------------------------------------------------------------------------
 lock_dept = False
 lock_semester = True

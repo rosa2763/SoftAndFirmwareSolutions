@@ -77,15 +77,12 @@ def subject_pulldown(ltpr_):
     semester = data_holder.get("semester")
     if not dept_ or not semester:
         return []
-
     script_dir = Path(__file__).parent
     file_path_cur = script_dir / "static" / f"curiculam_{facutly_filemap.get(dept_, 'CE')}.xlsx"
     if not file_path_cur.exists():
         return []
-
     df_curiculam = pd.read_excel(file_path_cur, sheet_name=semester, engine="openpyxl")
     df_curi_active = df_curiculam[df_curiculam["Select"] != 0]
-
 # Case of Practical
     if ltpr_ == "Practical":
         df_curi_ = df_curi_active[df_curi_active["P"] != 0]
@@ -119,7 +116,7 @@ def subject_pulldown(ltpr_):
                 print("count",2*count,"code_count",code_count,"count_list",count_list)      
                 if 2*count <= code_count:                               #Double entry for Practicals
                     code_full.append(code)
-                new_code_list = list(set(code_list) - set(code_full))   
+                new_code_list = list(set(code_list) - set(code_full))                  
             stmt = select(TTData.emp_code,TTData.subject).where(TTData.emp_code==data_holder.get("emp_code"),                                            
                     TTData.ltpr==data_holder.get("ltpr"),TTData.dept_a==data_holder.get("dept_a"),
                     TTData.semester==data_holder.get("semester"))  
@@ -129,7 +126,6 @@ def subject_pulldown(ltpr_):
             else:
                 for subject in result:
                     modified_list = list(set(new_code_list)-set([subject]))
-
 # Case of Tutorial
     elif ltpr_ == "Tutorial":
         df_curi_ = df_curi_active[df_curi_active["T"] != 0]
@@ -143,6 +139,7 @@ def subject_pulldown(ltpr_):
                 count_list.append(2)
             else:
                 count_list.append(3)
+        print(count_list,count_list_student)
         users = TTData.query.filter_by(dept_a = data_holder.get("dept_a"),semester=data_holder.get("semester"),
                     ltpr=data_holder.get("ltpr")).all()
         db_code_ = [row.subject for row in users if row.subject]
@@ -161,7 +158,10 @@ def subject_pulldown(ltpr_):
                 if count <= code_count:
                     code_full.append(code)
                 new_code_list = list(set(code_list) - set(code_full))
+            #
+            print(code_list,count,code_count)
             print(new_code_list,code_full)
+
 
             stmt = select(TTData.emp_code,TTData.subject).where(TTData.emp_code==data_holder.get("emp_code"),                                            
                     TTData.ltpr==data_holder.get("ltpr"),TTData.dept_a==data_holder.get("dept_a"),
@@ -237,10 +237,12 @@ def weekday_radioButtons():
         stmt = select(TTData.slot).where(TTData.weekday == weekdays[i],
             TTData.dept_a == data_holder["dept_a"],TTData.semester == data_holder["semester"])
         slot_row_sub = db.session.execute(stmt).all()
-        # get faculty engagement
+        # get faculty engagement in odd or even semester
         stmt = select(TTData.slot).where(TTData.weekday == weekdays[i],
             TTData.emp_code == data_holder["emp_code"])
         slot_row_faculty = db.session.execute(stmt).all()
+        #for x in slot_row_faculty:
+            #print(x)
         total_slot_inday = [rs[0] for rs in slot_row_sub] + [rf[0] for rf in slot_row_faculty]
         if len(list(set(total_slot_inday))) >= 6:
             day_lock[i]=True

@@ -234,20 +234,30 @@ def weekday_radioButtons():
     day_lock = [False,False,False,False,False]
     slot_matrix = {}
     for i in range(len(weekdays)):
+# get slots used selected dept and semester
         stmt = select(TTData.slot).where(TTData.weekday == weekdays[i],
             TTData.dept_a == data_holder["dept_a"],TTData.semester == data_holder["semester"])
         slot_row_sub = db.session.execute(stmt).all()
-        # get faculty engagement in odd or even semester
-        stmt = select(TTData.slot).where(TTData.weekday == weekdays[i],
-            TTData.emp_code == data_holder["emp_code"])
+        total_slot_inday = [rs[0] for rs in slot_row_sub]
+        #print(set(total_slot_inday),"outside")
+# get faculty engagement in odd or even semester  
+        day_slot_faculty = []
+        stmt = select(TTData.slot,TTData.semester).where(TTData.weekday == weekdays[i],TTData.emp_code == data_holder["emp_code"])  
         slot_row_faculty = db.session.execute(stmt).all()
-        #for x in slot_row_faculty:
-            #print(x)
-        total_slot_inday = [rs[0] for rs in slot_row_sub] + [rf[0] for rf in slot_row_faculty]
+        for row_sf in slot_row_faculty:   
+            if (data_holder.get("semester") in {"s1","s3","s5","s7"}) and (row_sf[1] in {"s1","s3","s5","s7"}):
+                #print(weekdays[i],row_sf[0],row_sf[1],data_holder.get("semester"),"slot and semester ODD")
+                day_slot_faculty = [row_sf[0] for row_sf in slot_row_faculty]
+            elif data_holder.get("semester") in {"s2","s4","s6","s8"} and row_sf[1] in {"s2","s4","s6","s8"}:
+                #print(weekdays[i],row_sf[0],row_sf[1],data_holder.get("semester"),"slot and semester EVEN")
+                day_slot_faculty = [row_sf[0] for row_sf in slot_row_faculty]
+        total_slot_inday.extend(day_slot_faculty)           
         if len(list(set(total_slot_inday))) >= 6:
             day_lock[i]=True
         daily_slot = list(set(total_slot_inday))                                     
         slot_matrix.update({weekdays[i]:daily_slot})
+    print(slot_matrix)
+    #print(set(total_slot_inday))  
     if request.form.get("day") in weekdays:
         for i in range(len(weekdays)):
             if i != weekdays.index(request.form.get("day")):
@@ -256,18 +266,18 @@ def weekday_radioButtons():
 def slot_radioButtons():
     global slot_lock,slot_list,lock_save,slot_matrix,day_lock,lock_slot
     global data_holder,lock_day_,lock_slot_
-    print(data_holder.get("weekday"))
+    #print(data_holder.get("weekday"))
     if data_holder.get("weekday") not in weekdays:
-        print(data_holder.get("weekday"), "Data inside slot Radio Button")
+        #print(data_holder.get("weekday"), "Data inside slot Radio Button")
         slot_lock = [False, False, False, False, False, False, False]
         if data_holder.get("ltpr") == "Practical":
             slot_lock = [True, True, False, True, False, True, True]
-            print(request.form.get("day"))
+            #print(request.form.get("day"))
         if request.form.get("day") in weekdays:
             slot_list = slot_matrix.get(request.form.get("day"))
             for i in range(len(slot_list)):
                 slot_lock[slots.index(slot_list[i])] = True        
-        print(slot_lock,"calculated Slot lock")
+        #print(slot_lock,"calculated Slot lock")
         return slot_lock
     return
 def save_tt(save_but, user_id):

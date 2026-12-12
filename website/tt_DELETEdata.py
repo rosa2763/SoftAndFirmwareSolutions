@@ -14,7 +14,7 @@ SEMESTERS = ["s1","s2","s3","s4","s5","s6","s7","s8"]
 weekdays = ["Monday","Tuesday","Wednesday","Thursday","Friday"]
 slots = ["FN-Slot1","FN-Slot2","FN-Slot3","FN-Slot4","AN-Slot5", "AN-Slot6","AN-SlotX"]
 OPTIONS = ["byFaculty","byFacultyWeekSlot","byWeekdaySlot","byLTPRsubject","classAll"]
-#OPTIONS = ["byFaculty","byFacultyWeekSlot","byFacultyWeekday","byWeekdaySlot","byWeekday","byLTPRsubject","classAll"]
+#OPTIONS = ["byFaculty","byFacultyWeekSlot","byFacultyWeekAll","byWeekdaySlot","byWeekdayAll","byLTPRsubject","classAll"]
 LTPRS = ["Lecture","Tutorial","Practical","Project/Seminar"]
 FACULTY_SHEET = {
     "Civil Engineering": "CE",
@@ -169,102 +169,87 @@ def del_faculty(department,semester,option):
     if department and semester and option:    
         entries = (
             TTData.query
-            .filter_by(dept_a=department,semester=semester,
-                emp_code=option)
+            .filter_by(dept_a=department,semester=semester,emp_code=option)
             .order_by(TTData.id)
             .all()
         )
         for entry in entries:
-            if entry.ltpr=="Practical":
-                if entry.slot.strip()[-1] in {'5'or'3'}:
-                    stmt = delete(TTData).where(TTData.id==entry.id)
-                    stmt = delete(TTData).where(TTData.id==entry.id+1)
-                else:
-                    stmt = delete(TTData).where(TTData.id==entry.id)
-                    stmt = delete(TTData).where(TTData.id==entry.id-1)
-            else:
-                stmt = delete(TTData).where(TTData.id==entry.id)         
-            #db.session.execute(stmt)
-            #db.session.commit()
+            stmt = delete(TTData).where(TTData.id==entry.id)         
+            db.session.execute(stmt)
+            db.session.commit()
 def del_facultyWS(department,semester,option,week,slot):
     if department and semester and option:
         print(department,semester,option,week,slot,"Inside function")
         emp_code = int(option) if str(option).isdigit() else option
         entries = (
             TTData.query
-            .filter_by(dept_a=department,semester=semester,
-                emp_code=emp_code,weekday=week,slot=slot)
+            .filter_by(dept_a=department,semester=semester,emp_code=str(emp_code),weekday=week,slot=slot)
             .order_by(TTData.id)
             .all()
         )
         for entry in entries:
-            print(entry.id,entry.slot)
             if entry.ltpr=="Practical":
-                if entry.slot.strip()[-1] in {'5'or'3'}:
+                if entry.slot.strip()[-1] == '3'or entry.slot.strip()[-1]=='5':
                     stmt = delete(TTData).where(TTData.id==entry.id)
+                    db.session.execute(stmt)
+                    db.session.commit()
                     stmt = delete(TTData).where(TTData.id==entry.id+1)
-                    print(entry.slot,entry.id,entry.id+1)
+                    db.session.execute(stmt)
+                    db.session.commit()
                 else:
                     stmt = delete(TTData).where(TTData.id==entry.id)
+                    db.session.execute(stmt)
+                    db.session.commit()
                     stmt = delete(TTData).where(TTData.id==entry.id-1)
-                    print(entry.slot,entry.id,entry.id-1)
+                    db.session.execute(stmt)
+                    db.session.commit()
             else:
                 stmt = delete(TTData).where(TTData.id==entry.id)         
-            #db.session.execute(stmt)
-            #db.session.commit(
+                db.session.execute(stmt)
+                db.session.commit()
 def del_weekSlot(department,semester,option,weekSlot):
     if department and semester and option and weekSlot:
-        print(department,semester,option,weekSlot,"Inside function")       
+        print(department,semester,option,weekSlot)       
         entries = (
             TTData.query
-            .filter_by(dept_a=department,semester=semester,
-                weekday=option,slot=weekSlot)
+            .filter_by(dept_a=department,semester=semester,weekday=option,slot=weekSlot)
             .order_by(TTData.id)
             .all()
         )
         for entry in entries:
-            print(entry.id,entry.weekday,entry.slot)
             if entry.ltpr=="Practical":
-                if entry.slot.strip()[-1] in {'5'or'3'}:
+                if entry.slot.strip()[-1]=='3' or entry.slot.strip()[-1]=='5':
                     stmt = delete(TTData).where(TTData.id==entry.id)
+                    db.session.execute(stmt)
+                    db.session.commit()
                     stmt = delete(TTData).where(TTData.id==entry.id+1)
-                    print(entry.slot,entry.id,entry.id+1)
+                    db.session.execute(stmt)
+                    db.session.commit()
                 else:
                     stmt = delete(TTData).where(TTData.id==entry.id)
+                    db.session.execute(stmt)
+                    db.session.commit()
                     stmt = delete(TTData).where(TTData.id==entry.id-1)
-                    print(entry.slot,entry.id,entry.id-1)
+                    db.session.execute(stmt)
+                    db.session.commit()
             else:
                 stmt = delete(TTData).where(TTData.id==entry.id)         
-            #db.session.execute(stmt)
-            #db.session.commit()
+                db.session.execute(stmt)
+                db.session.commit()
 def del_LTPRsubject(department,semester,option,subject):
-    if department and semester and option and subject:
-        print(department,semester,option,subject,"Inside function")       
+    if department and semester and option and subject:      
         entries = (
             TTData.query
-            .filter_by(dept_a=department,semester=semester,
-                ltpr=option,subject=subject)
+            .filter_by(dept_a=department,semester=semester,ltpr=option,subject=subject)
             .order_by(TTData.id)
             .all()
         )
         for entry in entries:
-            print(entry.id,entry.ltpr,entry.subject)  
-            if entry.ltpr=="Practical":
-                if entry.slot.strip()[-1] in {'5'or'3'}:
-                    stmt = delete(TTData).where(TTData.id==entry.id)
-                    stmt = delete(TTData).where(TTData.id==entry.id+1)
-                    print(entry.slot,entry.id,entry.id+1)
-                else:
-                    stmt = delete(TTData).where(TTData.id==entry.id)
-                    stmt = delete(TTData).where(TTData.id==entry.id-1)
-                    print(entry.slot,entry.id,entry.id-1)
-            else:
-                stmt = delete(TTData).where(TTData.id==entry.id)         
-            #db.session.execute(stmt)
-            #db.session.commit()
+            stmt = delete(TTData).where(TTData.id==entry.id)         
+            db.session.execute(stmt)
+            db.session.commit()
 def del_all(department,semester):
-    if department and semester:
-        print(department,semester,"Inside function")       
+    if department and semester:   
         entries = (
             TTData.query
             .filter_by(dept_a=department,semester=semester)
@@ -272,7 +257,7 @@ def del_all(department,semester):
             .all()
         )
         for entry in entries:
-            print(entry.id,entry.dept_a,entry.semester) 
+            #print(entry.id,entry.dept_a,entry.semester) 
             stmt = delete(TTData).where(TTData.id==entry.id)         
             db.session.execute(stmt)
             db.session.commit()

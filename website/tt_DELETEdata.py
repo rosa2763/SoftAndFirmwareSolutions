@@ -771,7 +771,6 @@ def tt_deleteData():
             return redirect(url_for("tt_DELETEdata.tt_delete_view"))         
             return redirect(url_for("tt_display.tt_dispView"))
 
-        
     get_emplist,subject_list,weekSlot_list = [],[],[]
     get_facultyWSlist,facultyWeek_list,facultySlot_list = [],[],[]
 

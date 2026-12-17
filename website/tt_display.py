@@ -91,7 +91,7 @@ def view_tt():
             ltpr_display[row][column] = "practical"
             faculty_display = ", ".join(str(faculty) for faculty in faculties)
             tt_table[row][column] = f"Practical, {subject}, {faculty_display}"
-    print(department, semester,tt_table,ltpr_display)
+    #print(department, semester,tt_table,ltpr_display)
     return department or "", semester or "",tt_table,ltpr_display
 
 # -----------------------------------------------------------------------------------------
